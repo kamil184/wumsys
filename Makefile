@@ -8,7 +8,7 @@ SRCS := $(wildcard src/*.cc)
 all: $(PLUGINS)
 
 wumsys.so: $(SRCS)
-	$(CXX) -shared -o $@ $(SRCS) $(YOSYS_FLAGS)
+	$(CXX) -O2 -shared -o $@ $(SRCS) $(YOSYS_FLAGS)
 
 test: wumsys.so
 	python3 tests/run.py
