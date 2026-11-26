@@ -2,15 +2,15 @@
 # so only take the flags from it and compile with the local toolchain.
 CXX ?= clang++
 YOSYS_FLAGS := $(shell yosys-config --cxxflags --ldflags)
-PLUGINS := hier_restore.so
+PLUGINS := wumsys.so
 SRCS := $(wildcard src/*.cc)
 
 all: $(PLUGINS)
 
-hier_restore.so: $(SRCS)
+wumsys.so: $(SRCS)
 	$(CXX) -shared -o $@ $(SRCS) $(YOSYS_FLAGS)
 
-test: hier_restore.so
+test: wumsys.so
 	python3 tests/run.py
 
 clean:

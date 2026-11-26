@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs hier_restore on every test design with every synthesis flow and checks the result.
+"""Runs wumsys on every test design with every synthesis flow and checks the result.
 
 Each directory below tests/cases (hand-written designs) and tests/examples (open-source designs, see their
 SOURCE.md) holds the design and an expect.json:
@@ -36,7 +36,7 @@ import simcheck
 
 HERE = Path(__file__).resolve().parent
 CASES = [HERE / "cases", HERE / "examples"]
-PLUGIN = HERE.parent / "hier_restore.so"
+PLUGIN = HERE.parent / "wumsys.so"
 
 FLOWS = {
     "ice40": "synth_ice40 -top {top}",
@@ -61,11 +61,11 @@ def run_flow(case, flow, cfg, work):
     files = " ".join(f'"{case / f}"' for f in cfg.get("files", ["design.v"]))
     synth = FLOWS[flow].format(top=cfg.get("top", "top"))
     base, restored, flat, again = (work / f for f in ("base.json", "restored.json", "flat.json", "flat2.json"))
-    yosys(f"read_verilog {files}; {synth}; write_json {base}; hier_restore; check -assert; write_json {restored}; "
+    yosys(f"read_verilog {files}; {synth}; write_json {base}; wumsys; check -assert; write_json {restored}; "
           f"flatten; write_json {flat}", work / "run.log")
     # The write_json before the pass changes the order of cells and wires the pass sees, so the second run
     # also catches results that depend on the order of objects in the design.
-    yosys(f"read_verilog {files}; {synth}; hier_restore; flatten; write_json {again}", work / "run2.log")
+    yosys(f"read_verilog {files}; {synth}; wumsys; flatten; write_json {again}", work / "run2.log")
     return base, restored, flat, again
 
 
@@ -75,7 +75,7 @@ def simulation_errors(case, flow, cfg, work, base, flat):
     errors = simcheck.find_errors(work, files, top, models, flat, flat)
     errors = [f"cell {c} placed in {s}, but its output {p} exists only in {', '.join(w)}" for c, s, p, w in errors]
     if not simcheck.same_outputs(work, top, models, base, flat):
-        errors.append("the restored netlist computes other outputs than the one before hier_restore")
+        errors.append("the restored netlist computes other outputs than the one before wumsys")
     return errors
 
 
@@ -149,7 +149,7 @@ def check_invariants(base, restored, flat, again):
         errors.append("second run placed cells differently")
 
     if cell_types(flat_top) != cell_types(base_top):
-        errors.append("the restored netlist has other cells than the one before hier_restore")
+        errors.append("the restored netlist has other cells than the one before wumsys")
     errors += module_errors(json.loads(restored.read_text()), known)
     return placed, known, errors, notes
 
@@ -204,7 +204,7 @@ def main():
     if not PLUGIN.exists():
         sys.exit(f"{PLUGIN} not found, run make first")
 
-    root = Path(tempfile.mkdtemp(prefix="hier_restore_tests_"))
+    root = Path(tempfile.mkdtemp(prefix="wumsys_tests_"))
     jobs = []
     for case in sorted(p for d in CASES for p in d.iterdir() if (p / "expect.json").exists()):
         if args.case and case.name not in args.case:

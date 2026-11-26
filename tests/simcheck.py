@@ -1,4 +1,4 @@
-"""Finds cells that hier_restore placed in a wrong instance, by simulation.
+"""Finds cells that wumsys placed in a wrong instance, by simulation.
 
 The design before synthesis (RTL) and the synthesized netlist are simulated with the same pseudo-random
 inputs. In the RTL every wire still has its name, so the instance of every signal is known. A net of the
@@ -148,7 +148,7 @@ def same_outputs(work, top, models, before, after):
 
 
 def find_errors(work, files, top, models, netlist, annotated):
-    """Returns the cells of 'annotated' (the netlist after hier_restore) placed in an instance their output
+    """Returns the cells of 'annotated' (the netlist after wumsys) placed in an instance their output
     signal does not exist in, as (cell, instance, port, instances of the signal)."""
     read = " ".join(f'"{f}"' for f in files)
     _testbench(_top(json.loads(netlist.read_text()))["ports"], work / "tb.v")

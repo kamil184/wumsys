@@ -1,4 +1,4 @@
-// hier_restore: a yosys pass that recovers the module hierarchy of a flattened, synthesized design.
+// wumsys: a yosys pass that recovers the module hierarchy of a flattened, synthesized design.
 //
 // After 'flatten' and synthesis all cells lie in the top module. This pass finds for every cell the instance
 // it comes from, for example "u_alu u_add", and then rebuilds the modules: every instance becomes a module of
@@ -189,7 +189,7 @@ struct PlacedCell {
 	Path place;
 };
 
-struct HierRestore {
+struct WumSys {
 	RTLIL::Module *top;
 	std::string sep;  // the hierarchy separator flatten used, usually "."
 	SigMap sigmap;    // gives every net one representative bit, whatever wire it is seen through
@@ -199,7 +199,7 @@ struct HierRestore {
 	std::vector<PlacedCell> cells;
 	dict<RTLIL::Wire *, Path> wire_place;
 
-	HierRestore(RTLIL::Module *top, const std::string &sep) : top(top), sep(sep), sigmap(top) {}
+	WumSys(RTLIL::Module *top, const std::string &sep) : top(top), sep(sep), sigmap(top) {}
 
 	void run()
 	{
@@ -761,14 +761,14 @@ struct HierRestore {
 // The command for yosys
 // ---------------------------------------------------------------------------------------------------------
 
-struct HierRestorePass : public Pass {
-	HierRestorePass() : Pass("hier_restore", "recover the module hierarchy of a synthesized, flattened design") {}
+struct WumSysPass : public Pass {
+	WumSysPass() : Pass("wumsys", "recover the module hierarchy of a synthesized, flattened design") {}
 
 	void help() override
 	{
 		//   |---v---|---v---|---v---|---v---|---v---|---v---|---v---|---v---|---v---|---v---|
 		log("\n");
-		log("    hier_restore\n");
+		log("    wumsys\n");
 		log("\n");
 		log("Assigns every cell of the flattened top module to the module instance it came\n");
 		log("from and rebuilds the modules. Run it after synthesis. The instances are taken\n");
@@ -791,7 +791,7 @@ struct HierRestorePass : public Pass {
 
 	void execute(std::vector<std::string> args, RTLIL::Design *design) override
 	{
-		log_header(design, "Executing HIER_RESTORE pass.\n");
+		log_header(design, "Executing WUMSYS pass.\n");
 
 		extra_args(args, 1, design); // the pass has no options
 
@@ -802,9 +802,9 @@ struct HierRestorePass : public Pass {
 		if (top == nullptr)
 			log_cmd_error("No top module found.\n");
 
-		HierRestore worker(top, sep);
+		WumSys worker(top, sep);
 		worker.run();
 	}
-} HierRestorePass;
+} WumSysPass;
 
 PRIVATE_NAMESPACE_END
